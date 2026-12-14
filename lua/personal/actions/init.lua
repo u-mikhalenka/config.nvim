@@ -89,7 +89,7 @@ M.setup = function()
     desc = "Show actions menu",
   })
 
-  vim.keymap.set("n", "<leader>ru", "<cmd>luafile %<CR>")
+  vim.keymap.set("n", "<leader>ru", "<cmd>luafile %<CR>", { desc = "Run luafile" })
 end
 
 return M

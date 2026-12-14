@@ -1,7 +1,9 @@
 return {
   use_which_key = false,
   groups = {
-    { "<leader>t", group = "Toggles" },
+    { "<leader>a", group = "Angular" },
+    { "<leader>r", group = "Run" },
+    -- { "<leader>t", group = "Toggles" },
     { "<leader>c", group = "Code" },
     { "<leader>f", group = "File/find" },
     { "<leader>s", group = "Search" },
