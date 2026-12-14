@@ -15,15 +15,41 @@ cfg.pack_add({
   src = "https://github.com/saghen/blink.lib",
 })
 
+local function rebuild_blink()
+  local build = require("blink.cmp").build({ force = true })
+  build:on_resolve(vim.schedule_wrap(function()
+    vim.notify("blink.cmp build finished. Restart Neovim to load the new matcher.")
+  end))
+end
+
+vim.api.nvim_create_user_command("BlinkCmpRebuild", rebuild_blink, {
+  desc = "Rebuild the blink.cmp Rust fuzzy matcher",
+})
+
 cfg.pack_add({
   src = "https://github.com/Saghen/blink.cmp",
+  on_pack_changed = function(ev)
+    if ev.data.kind == "install" or ev.data.kind == "update" then
+      -- Wait for vim.pack.add to put both blink.lib and blink.cmp on the runtime path.
+      vim.schedule(rebuild_blink)
+    end
+  end,
   setup = function()
     local cmp = require("blink.cmp")
-    cmp.build():wait(60000)
+    local implementation = "lua"
+    if cmp.library_available() then
+      local ok, err = pcall(require, "blink.cmp.fuzzy.rust")
+      if ok then
+        implementation = "rust"
+      else
+        local msg = "blink.cmp is using Lua. Run :BlinkCmpRebuild to retry Rust."
+        vim.notify(msg .. "\n" .. tostring(err), vim.log.levels.WARN)
+      end
+    end
     cmp.setup({
       snippets = { preset = "luasnip" },
       sources = { default = { "lsp", "path", "snippets", "buffer" } },
-      fuzzy = { implementation = "prefer_rust_with_warning" },
+      fuzzy = { implementation = implementation },
       cmdline = {
         enabled = true,
         keymap = { preset = "inherit" },

@@ -84,11 +84,14 @@ cfg.pack_add({
   setup = function()
     require("gitsigns").setup({
       on_attach = function(bufnr)
-        local ok, wk = pcall(require, "which-key")
-        if ok then
-          wk.add({
+        if require("personal.key_hints").use_which_key then
+          require("which-key").add({
             { "<leader>gh", group = "Hunks", buffer = bufnr },
           })
+        else
+          vim.b[bufnr].miniclue_config = {
+            clues = { { mode = "n", keys = "<leader>gh", desc = "Hunks" } },
+          }
         end
 
         local gitsigns = require("gitsigns")

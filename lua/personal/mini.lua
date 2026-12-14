@@ -1,12 +1,16 @@
+local hints = require("personal.key_hints")
 local cfg = require("personal.utils.config")
 
 local function setup_clue()
-  if true then
+  if hints.use_which_key then
     return
   end
 
   local miniclue = require("mini.clue")
-  miniclue.enable_all_triggers()
+  local groups = vim.tbl_map(function(group)
+    return { mode = "n", keys = group[1], desc = group.group }
+  end, hints.groups)
+
   miniclue.setup({
     window = {
       delay = 200,
@@ -44,7 +48,7 @@ local function setup_clue()
     },
 
     clues = {
-      -- Enhance this by adding descriptions for <Leader> mapping groups
+      groups,
       miniclue.gen_clues.square_brackets(),
       miniclue.gen_clues.builtin_completion(),
       miniclue.gen_clues.g(),
@@ -56,25 +60,6 @@ local function setup_clue()
         submode_resize = true,
       }),
       miniclue.gen_clues.z(),
-
-      -- { mode = "n", keys = "gs",            desc = "Surround" },
-      { mode = "n", keys = "<leader>t", desc = "Toggles" },
-      { mode = "n", keys = "<leader>c", desc = "Code" },
-      { mode = "n", keys = "<leader>f", desc = "File/find" },
-      { mode = "n", keys = "<leader>s", desc = "Search" },
-      { mode = "n", keys = "<leader>d", desc = "Git" },
-      { mode = "n", keys = "<leader>p", desc = "Project" },
-      { mode = "n", keys = "<leader>b", desc = "Buffers" },
-      { mode = "n", keys = "<leader>u", desc = "UI" },
-      { mode = "n", keys = "<leader>w", desc = "Windows" },
-      { mode = "n", keys = "<leader><Tab>", desc = "Tabs" },
-      { mode = "n", keys = "<leader>y", desc = "Yank" },
-      { mode = "n", keys = "<leader>a", desc = "FFF" },
-      { mode = "n", keys = "<leader>q", desc = "Sessions" },
-      { mode = "n", keys = "<leader>g", desc = "Git" },
-      { mode = "n", keys = "<leader>gh", desc = "Hunks" },
-      { mode = "n", keys = "<leader>h", desc = "Harpoon" },
-      { mode = "n", keys = "<leader>x", desc = "Trouble" },
     },
   })
 end
