@@ -180,3 +180,11 @@ map({
   end,
   desc = "Inspect Tree",
 })
+
+map({
+  "<leader><leader>",
+  function()
+    require("personal.picker").open()
+  end,
+  desc = "Find files",
+})
