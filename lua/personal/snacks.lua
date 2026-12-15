@@ -1,4 +1,19 @@
 local cfg = require("personal.utils.config")
+
+-- Set to true for filename-first ranking, or toggle with :PersonalRanking.
+local personal_ranking = false
+
+local function configure_file_ranking(opts)
+  if personal_ranking then
+    require("personal.utils.file_ranking")(opts)
+  end
+end
+
+vim.api.nvim_create_user_command("PersonalRanking", function()
+  personal_ranking = not personal_ranking
+  vim.notify("Personal file ranking " .. (personal_ranking and "enabled" or "disabled"))
+end, {})
+
 local function lsp_root(bufnr)
   local function clamp_to_cwd(path)
     path = path and vim.fs.normalize(path) or vim.uv.cwd()
@@ -148,9 +163,11 @@ cfg.pack_add({
           grep = { regex = false },
           grep_buffers = { regex = false },
           files = {
+            config = configure_file_ranking,
             hidden = true,
           },
           smart = {
+            config = configure_file_ranking,
             filter = { cwd = true },
             on_show = function(picker)
               vim.schedule(function()
