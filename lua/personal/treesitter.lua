@@ -56,6 +56,15 @@ cfg.pack_add({
 })
 
 cfg.pack_add({
+  src = "https://github.com/nvim-treesitter/nvim-treesitter-context",
+  setup = function()
+    require("treesitter-context").setup({
+      max_lines = 3,
+    })
+  end,
+})
+
+cfg.pack_add({
   src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
   setup = function()
     require("nvim-treesitter-textobjects").setup({
