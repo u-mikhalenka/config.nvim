@@ -141,6 +141,7 @@ cfg.pack_add({
 
     require("snacks").setup({
       animate = { enabled = false },
+      scratch = { ft = "markdown" },
       picker = {
         actions = picker_actions,
         win = {
