@@ -2,12 +2,6 @@ local cfg = require("personal.utils.config")
 local map = cfg.map
 
 map({
-  "<leader>ur",
-  "<cmd>nohlsearch<bar>diffupdate<bar>normal! <C-L><cr>",
-  desc = "Redraw / Clear hlsearch / Diff Update",
-})
-
-map({
   "<F7>",
   function()
     vim.cmd.normal({ "]c", bang = true })
@@ -42,8 +36,6 @@ map({ "<C-d>", "<C-d>zz" })
 map({ "<C-u>", "<C-u>zz" })
 map({ "n", "nzzzv" })
 map({ "N", "Nzzzv" })
-
-map({ "<leader>p", "\"_dP", mode = "x", desc = "Paste without overwriting clipboard" })
 
 local yank = require("shared.yank")
 map({
@@ -100,6 +92,11 @@ map({
 map({ "<leader>ca", vim.lsp.buf.code_action, mode = { "n", "v" }, desc = "Code Action" })
 
 map({ "<leader>cr", vim.lsp.buf.rename, desc = "Rename" })
+
+map({ "gd", vim.lsp.buf.definition, desc = "Goto Definition" })
+map({ "gD", vim.lsp.buf.declaration, desc = "Goto Declaration" })
+map({ "gI", vim.lsp.buf.implementation, desc = "Goto Implementation" })
+map({ "gy", vim.lsp.buf.type_definition, desc = "Goto Type Definition" })
 
 local function typescript_source_action(kind)
   return function()

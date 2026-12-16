@@ -36,7 +36,7 @@ local function lsp_root(bufnr)
 
     local folders = client.workspace_folders
     if folders and folders[1] then
-      return clamp_to_cwd(vim.uri_to_fname(folders[1].uri))
+      return clamp_to_cwd(vim.uri.to_fname(folders[1].uri))
     end
   end
 
@@ -609,32 +609,32 @@ cfg.pack_add({
 
     -- LSP
     {
-      "gd",
+      "gld",
       function()
         Snacks.picker.lsp_definitions()
       end,
-      desc = "Goto Definition",
+      desc = "Pick Definitions",
     },
     {
-      "gD",
+      "glD",
       function()
         Snacks.picker.lsp_declarations()
       end,
-      desc = "Goto Declaration",
+      desc = "Pick Declarations",
     },
     {
-      "gI",
+      "gli",
       function()
         Snacks.picker.lsp_implementations()
       end,
-      desc = "Goto Implementation",
+      desc = "Pick Implementations",
     },
     {
-      "gy",
+      "gly",
       function()
         Snacks.picker.lsp_type_definitions()
       end,
-      desc = "Goto T[y]pe Definition",
+      desc = "Pick Type Definitions",
     },
     {
       "gai",

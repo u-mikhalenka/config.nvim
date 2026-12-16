@@ -5,6 +5,7 @@ return {
     { "<leader>r", group = "Run" },
     -- { "<leader>t", group = "Toggles" },
     { "<leader>c", group = "Code" },
+    { "gl", group = "LSP location pickers" },
     { "<leader>f", group = "File/find" },
     { "<leader>s", group = "Search" },
     { "<leader>g", group = "Git" },

@@ -67,7 +67,14 @@ end
 cfg.pack_add({
   src = "https://github.com/nvim-mini/mini.nvim",
   setup = function()
-    require("mini.ai").setup()
+    require("mini.ai").setup({
+      mappings = {
+        around_next = "aN",
+        inside_next = "iN",
+        around_last = "aL",
+        inside_last = "iL",
+      },
+    })
     require("mini.align").setup({
       mappings = {
         start = "<leader>cl",

@@ -3,13 +3,13 @@ require("vim._core.ui2").enable()
 vim.g.mapleader = " "
 
 require("shared.term_title").setup()
-require("shared.autoread").setup()
 require("shared.lsp_restart").setup()
 require("shared.angular").setup()
 require("shared.markdown").setup()
 require("shared.quickfix").setup()
 
 vim.opt.splitright = true -- split :vnew to the right
+vim.opt.switchbuf:append("useopen")
 
 -- use system clipboard
 vim.opt.clipboard = "unnamedplus"
@@ -76,29 +76,7 @@ vim.opt.confirm = true -- Confirm to save changes before exiting modified buffer
 
 local autocmd_group = vim.api.nvim_create_augroup("personal_auto_mkdir", { clear = true })
 
-vim.api.nvim_create_user_command("PackClean", function()
-  local inactive = {}
-
-  for _, plugin in ipairs(vim.pack.get()) do
-    if not plugin.active then
-      table.insert(inactive, plugin.spec.name)
-    end
-  end
-
-  if #inactive == 0 then
-    vim.notify("No inactive vim.pack plugins to remove", vim.log.levels.INFO, {
-      title = "PackClean",
-    })
-    return
-  end
-
-  vim.pack.del(inactive)
-  vim.notify(
-    string.format("Removed %d inactive vim.pack plugin(s): %s", #inactive, table.concat(inactive, ", ")),
-    vim.log.levels.INFO,
-    { title = "PackClean" }
-  )
-end, {
+vim.api.nvim_create_user_command("PackClean", "packdel ++all", {
   desc = "Remove inactive vim.pack plugins from disk",
 })
 

@@ -22,7 +22,6 @@ cfg.pack_add({
       "html",
       "css",
       "bash",
-      "diff",
       "jsdoc",
       "markdown",
       "markdown_inline",
@@ -46,8 +45,8 @@ cfg.pack_add({
           return
         end
 
-        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-        vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+        vim.bo.indentexpr = require("nvim-treesitter").indentexpr
+        vim.wo.foldexpr = vim.treesitter.foldexpr
         vim.wo.foldmethod = "expr"
         vim.wo.foldlevel = 99
       end,
