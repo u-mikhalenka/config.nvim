@@ -62,13 +62,24 @@ function Renderer:read_query()
 end
 
 function Renderer:show_error()
+  api.nvim_buf_clear_namespace(self.list, ns, 0, -1)
   api.nvim_buf_set_lines(self.list, 0, -1, false, { "  Search failed. Press F5 to retry." })
 end
 
-function Renderer:format_row(item, debug_scores)
+function Renderer:format_row(item, debug_scores, get_icon)
   local file = item.file
-  local prefix = debug_scores and ("[%s%s/%d] "):format(item.rank, item.local_file and "+" or "", item.cost) or ""
-  local label = "  " .. prefix .. vim.fn.strtrans(file.name)
+  local icon, icon_hl
+  local prefix = "  "
+  if get_icon then
+    icon, icon_hl = get_icon(item)
+  end
+  if icon then
+    prefix = prefix .. icon .. " "
+  end
+  if debug_scores then
+    prefix = prefix .. ("[%s%s/%d] "):format(item.rank, item.local_file and "+" or "", item.cost)
+  end
+  local label = prefix .. vim.fn.strtrans(file.name)
   local path = vim.fn.strtrans(file.dir)
   local room = self.width - vim.fn.strdisplaywidth(label) - 3
   if room < 2 then
@@ -76,7 +87,13 @@ function Renderer:format_row(item, debug_scores)
   elseif vim.fn.strdisplaywidth(path) > room then
     path = "…" .. vim.fn.strcharpart(path, math.max(0, vim.fn.strchars(path) - room + 1))
   end
-  return label .. "  " .. path, #label, 2 + #prefix
+  return {
+    text = label .. "  " .. path,
+    name_start = #prefix,
+    name_end = #label,
+    icon_end = icon and 2 + #icon,
+    icon_hl = icon_hl,
+  }
 end
 
 function Renderer:highlight(row, offset, pos, length)
@@ -108,10 +125,11 @@ end
 function Renderer:render(session)
   local state, size = session.state, session:count()
   local last = math.min(size, state.top + self.height - 1)
-  local lines, cols, offsets = {}, {}, {}
+  local lines, rows = {}, {}
   for i = state.top, last do
     local row = i - state.top + 1
-    lines[row], cols[row], offsets[row] = self:format_row(state.results[i], session.debug_scores)
+    rows[row] = self:format_row(state.results[i], session.debug_scores, session.get_icon)
+    lines[row] = rows[row].text
   end
   if size == 0 then
     lines[1] = state.files and "  No matches" or "  Searching…"
@@ -120,11 +138,15 @@ function Renderer:render(session)
   api.nvim_buf_set_lines(self.list, 0, -1, false, lines)
   for i = state.top, last do
     local row = i - state.top
-    self:highlight_terms(row, offsets[row + 1], state.results[i].file, state.query)
+    local entry = rows[row + 1]
+    if entry.icon_hl then
+      api.nvim_buf_set_extmark(self.list, ns, row, 2, { end_col = entry.icon_end, hl_group = entry.icon_hl })
+    end
+    self:highlight_terms(row, entry.name_start, state.results[i].file, state.query)
     if i == state.index then
       api.nvim_buf_set_extmark(self.list, ns, row, 0, { line_hl_group = "Visual" })
     else
-      api.nvim_buf_set_extmark(self.list, ns, row, cols[row + 1], { end_col = #lines[row + 1], hl_group = "Comment" })
+      api.nvim_buf_set_extmark(self.list, ns, row, entry.name_end, { end_col = #entry.text, hl_group = "Comment" })
     end
   end
   local title = (" %s  %d / %d "):format(vim.fs.basename(session.root), size > 0 and state.index or 0, #state.results)

@@ -7,12 +7,13 @@ local keymaps = require("personal.picker.keymaps")
 local Session = {}
 Session.__index = Session
 
-function Session.new(root, roots, state)
+function Session.new(root, roots, state, get_icon)
   return setmetatable({
     root = root,
     roots = roots,
     origin = api.nvim_get_current_win(),
     limit = 100,
+    get_icon = get_icon,
     state = state or { query = matcher.parse(""), index = 1, top = 1, expanded = false, results = {} },
   }, Session)
 end
@@ -25,9 +26,7 @@ function Session:open()
   if not self.state.files then
     self:refresh()
   end
-  if self.state.query.text == "" then
-    vim.cmd.startinsert()
-  end
+  vim.cmd.startinsert({ bang = true })
 end
 
 function Session:setup_autocmds()

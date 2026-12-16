@@ -33,6 +33,7 @@ cfg.pack_add({
 
 cfg.pack_add({
   src = "https://github.com/nvim-lualine/lualine.nvim",
+  enabled = true,
   setup = function()
     require("lualine").setup({
       sections = {
@@ -49,6 +50,7 @@ cfg.pack_add({
 
 cfg.pack_add({
   src = "https://github.com/akinsho/bufferline.nvim",
+  enabled = true,
   setup = function()
     require("bufferline").setup({
       options = {
