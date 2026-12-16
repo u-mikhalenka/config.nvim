@@ -4,6 +4,10 @@ vim.g.fff = vim.tbl_deep_extend("force", vim.g.fff or {}, {
   lazy_sync = true,
 })
 
+local function find_files()
+  require("fff").find_files({ resume = true })
+end
+
 cfg.pack_add({
   src = "https://github.com/dmtrKovalenko/fff",
   on_pack_changed = function(ev)
@@ -31,13 +35,7 @@ cfg.pack_add({
     end)
   end,
   keys = {
-    {
-      "<leader>Ff",
-      function()
-        require("fff").find_files({ resume = true })
-      end,
-      desc = "FFFind files",
-    },
+    { "<leader>Ff", find_files, desc = "FFFind files" },
     {
       "<leader>Fg",
       function()

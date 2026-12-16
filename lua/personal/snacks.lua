@@ -291,14 +291,6 @@ cfg.pack_add({
   end,
   keys = {
     {
-      "<leader><space>",
-      function()
-        Snacks.picker.resume({ source = "smart" })
-      end,
-      desc = "Smart Files (cwd)",
-    },
-
-    {
       "<leader>.",
       function()
         Snacks.scratch()
