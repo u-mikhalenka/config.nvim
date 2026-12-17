@@ -37,7 +37,7 @@ cfg.pack_add({
   keys = {
     { "<leader>Ff", find_files, desc = "FFFind files" },
     {
-      "<leader>Fg",
+      "<leader>/",
       function()
         require("fff").live_grep({ resume = true })
       end,

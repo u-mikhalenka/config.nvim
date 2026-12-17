@@ -304,13 +304,13 @@ cfg.pack_add({
       end,
       desc = "Select Scratch Buffer",
     },
-    {
-      "<leader>/",
-      function()
-        Snacks.picker.grep({ cwd = lsp_root(0) })
-      end,
-      desc = "Grep (Root Dir)",
-    },
+    -- {
+    --   "<leader>/",
+    --   function()
+    --     Snacks.picker.grep({ cwd = lsp_root(0) })
+    --   end,
+    --   desc = "Grep (Root Dir)",
+    -- },
     {
       "<leader>E",
       function()
