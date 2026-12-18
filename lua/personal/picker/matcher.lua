@@ -1,5 +1,29 @@
 local M = {}
 
+---@class personal.picker.File
+---@field path string Project-relative file path.
+---@field dir string Project-relative parent directory, or an empty string.
+---@field name string
+---@field initials string
+---@field extension? string
+---@field lower string Lowercase basename.
+---@field lower_path string Lowercase project-relative path.
+
+---@class personal.picker.QueryTerm
+---@field dir? string Directory scope, delimited by slashes.
+---@field term string
+
+---@class personal.picker.Query
+---@field text string
+---@field sensitive boolean
+---@field terms personal.picker.QueryTerm[]
+
+---@class personal.picker.Match
+---@field file personal.picker.File
+---@field rank number
+---@field cost integer
+---@field local_file boolean
+
 -- Lower ranks win before LSP proximity and distance are considered.
 local rank = {
   EXACT = 1,
@@ -13,6 +37,8 @@ local rank = {
   FUZZY_PATH = 9,
 }
 
+---@param paths string[]
+---@return personal.picker.File[] files
 function M.index(paths)
   local files = {}
   for _, path in ipairs(paths) do
@@ -33,6 +59,9 @@ function M.index(paths)
   return files
 end
 
+---@param text string
+---@param term string
+---@return integer? gaps
 local function subsequence(text, term)
   local pos, gaps = 0, 0
   for i = 1, #term do
@@ -48,8 +77,13 @@ local function subsequence(text, term)
   return gaps
 end
 
--- A query can omit the dot before an extension, e.g. signalmd or modelts.
--- Require two characters on both sides so short abbreviations stay fuzzy.
+--- A query can omit the dot before an extension, e.g. signalmd or modelts.
+--- Require two characters on both sides so short abbreviations stay fuzzy.
+---@param file personal.picker.File
+---@param term string
+---@param sensitive boolean
+---@return string? stem
+---@return string? extension
 function M.extension_parts(file, term, sensitive)
   local ext = file.extension
   if not ext or #term < #ext + 2 then
@@ -63,6 +97,12 @@ function M.extension_parts(file, term, sensitive)
   end
 end
 
+---@param file personal.picker.File
+---@param term string
+---@param sensitive boolean
+---@param scoped string? Directory scope, if present.
+---@return integer? category
+---@return integer? distance
 local function classify(file, term, sensitive, scoped)
   local name = sensitive and file.name or file.lower
   local start = name:find(term, 1, true)
@@ -125,6 +165,9 @@ local function classify(file, term, sensitive, scoped)
   end
 end
 
+---@param a personal.picker.Match
+---@param b personal.picker.Match
+---@return boolean
 local function before(a, b)
   if a.rank ~= b.rank then
     return a.rank < b.rank
@@ -144,6 +187,8 @@ local function before(a, b)
   return a.file.path < b.file.path
 end
 
+---@param text string
+---@return personal.picker.Query query
 function M.parse(text)
   local query = { text = text, sensitive = text:find("%u") ~= nil, terms = {} }
   for token in text:gmatch("%S+") do
@@ -153,8 +198,14 @@ function M.parse(text)
   return query
 end
 
+---@param file personal.picker.File
+---@param query personal.picker.Query
+---@param history table<string, integer>? Required for a query with no terms.
+---@return number? category
+---@return integer? cost
 local function score(file, query, history)
   if #query.terms == 0 then
+    ---@cast history -nil
     return history[file.path] or math.huge, 0
   end
   local worst, cost = 0, 0
@@ -176,7 +227,10 @@ local function score(file, query, history)
   return worst, cost
 end
 
--- Roots are project-relative directory prefixes with a trailing slash.
+--- Roots are project-relative directory prefixes with a trailing slash.
+---@param path string
+---@param roots string[]
+---@return boolean
 local function in_workspace(path, roots)
   for _, prefix in ipairs(roots) do
     if path:sub(1, #prefix) == prefix then
@@ -186,6 +240,11 @@ local function in_workspace(path, roots)
   return false
 end
 
+---@param files personal.picker.File[]
+---@param query personal.picker.Query
+---@param roots string[]
+---@param history table<string, integer>? Required for a query with no terms.
+---@return personal.picker.Match[] results
 function M.search(files, query, roots, history)
   local results = {}
   for _, file in ipairs(files) do

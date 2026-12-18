@@ -1,9 +1,25 @@
 local api = vim.api
 local matcher = require("personal.picker.matcher")
+
+---@class personal.picker.Renderer
+---@field input integer
+---@field list integer
+---@field prompt integer
+---@field results_win integer
+---@field width integer
+---@field height integer
 local Renderer = {}
 Renderer.__index = Renderer
 local ns = api.nvim_create_namespace("personal.picker")
 
+---@class personal.picker.Row
+---@field text string
+---@field name_start integer Zero-based byte offset.
+---@field name_end integer Exclusive byte offset.
+---@field icon_end? integer Exclusive byte offset.
+---@field icon_hl? string
+
+---@return integer buf
 local function buffer()
   local buf = api.nvim_create_buf(false, true)
   vim.bo[buf].bufhidden = "wipe"
@@ -12,6 +28,8 @@ local function buffer()
   return buf
 end
 
+---@param text string Initial query text.
+---@return personal.picker.Renderer
 function Renderer.open(text)
   local input, list = buffer(), buffer()
   api.nvim_buf_set_lines(input, 0, -1, false, { text })
@@ -19,6 +37,11 @@ function Renderer.open(text)
   local height = math.min(16, math.max(1, vim.o.lines - 7))
   local row = math.max(0, math.floor((vim.o.lines - height - 6) / 3))
   local left = math.floor((vim.o.columns - width - 2) / 2)
+  ---@param buf integer
+  ---@param offset integer
+  ---@param h integer
+  ---@param focus boolean
+  ---@return integer win
   local function window(buf, offset, h, focus)
     local win = api.nvim_open_win(buf, focus, {
       relative = "editor",
@@ -44,6 +67,7 @@ function Renderer.open(text)
   )
 end
 
+--- Close both picker windows if they still exist.
 function Renderer:close()
   for _, win in ipairs({ self.results_win, self.prompt }) do
     if api.nvim_win_is_valid(win) then
@@ -52,6 +76,7 @@ function Renderer:close()
   end
 end
 
+---@return string text Query text with pasted lines joined by spaces.
 function Renderer:read_query()
   local lines = api.nvim_buf_get_lines(self.input, 0, -1, false)
   local text = table.concat(lines, " ")
@@ -61,11 +86,16 @@ function Renderer:read_query()
   return text
 end
 
+--- Replace the results with the scan error message.
 function Renderer:show_error()
   api.nvim_buf_clear_namespace(self.list, ns, 0, -1)
   api.nvim_buf_set_lines(self.list, 0, -1, false, { "  Search failed. Press F5 to retry." })
 end
 
+---@param item personal.picker.Match
+---@param debug_scores boolean?
+---@param get_icon personal.picker.IconProvider?
+---@return personal.picker.Row
 function Renderer:format_row(item, debug_scores, get_icon)
   local file = item.file
   local icon, icon_hl
@@ -96,6 +126,10 @@ function Renderer:format_row(item, debug_scores, get_icon)
   }
 end
 
+---@param row integer Zero-based buffer row.
+---@param offset integer Zero-based byte offset of the filename.
+---@param pos integer? One-based byte position within the filename.
+---@param length integer Match length in bytes.
 function Renderer:highlight(row, offset, pos, length)
   if not pos then
     return
@@ -104,6 +138,10 @@ function Renderer:highlight(row, offset, pos, length)
   api.nvim_buf_set_extmark(self.list, ns, row, start, { end_col = start + length, hl_group = "IncSearch" })
 end
 
+---@param row integer Zero-based buffer row.
+---@param offset integer Zero-based byte offset of the filename.
+---@param file personal.picker.File
+---@param query personal.picker.Query
 function Renderer:highlight_terms(row, offset, file, query)
   local text = vim.fn.strtrans(query.sensitive and file.name or file.lower)
   for _, part in ipairs(query.terms) do
@@ -122,6 +160,7 @@ function Renderer:highlight_terms(row, offset, file, query)
   end
 end
 
+---@param session personal.picker.Session
 function Renderer:render(session)
   local state, size = session.state, session:count()
   local last = math.min(size, state.top + self.height - 1)

@@ -1,6 +1,8 @@
 local matcher = require("personal.picker.matcher")
 local M = {}
 
+---@return string root Absolute project root.
+---@return string[] roots Project-relative LSP directory prefixes with a trailing slash.
 function M.context()
   local cwd = vim.fn.getcwd()
   local file = vim.api.nvim_buf_get_name(0)
@@ -19,8 +21,11 @@ function M.context()
   return root or cwd, roots
 end
 
+---@param root string
+---@return table<string, integer> history Recency ranks keyed by project-relative path.
 function M.history(root)
   local history, n = {}, 0
+  ---@param path string
   local function add(path)
     if path == "" then
       return
@@ -32,12 +37,18 @@ function M.history(root)
     end
   end
   local buffers = vim.fn.getbufinfo({ buflisted = 1 })
-  table.sort(buffers, function(a, b)
-    if a.lastused == b.lastused then
-      return a.bufnr > b.bufnr
+  table.sort(
+    buffers,
+    ---@param a vim.fn.getbufinfo.ret.item
+    ---@param b vim.fn.getbufinfo.ret.item
+    ---@return boolean
+    function(a, b)
+      if a.lastused == b.lastused then
+        return a.bufnr > b.bufnr
+      end
+      return a.lastused > b.lastused
     end
-    return a.lastused > b.lastused
-  end)
+  )
   for _, buf in ipairs(buffers) do
     add(buf.name)
   end
@@ -47,10 +58,12 @@ function M.history(root)
   return history
 end
 
---- @async
+---@async
+---@param root string
+---@return personal.picker.File[] files
 function M.scan(root)
   local cmd = { "rg", "--files", "--hidden", "--null", "-g", "!.git" }
-  local result = vim.async.await(3, vim.system, cmd, { cwd = root })
+  local result = vim.async.await(3, vim.system, cmd, { cwd = root }) --[[@as vim.SystemCompleted]]
   -- vim.system completes in a fast event. Resume on the main loop before UI work.
   vim.async.await(vim.schedule)
   if result.code > 1 then

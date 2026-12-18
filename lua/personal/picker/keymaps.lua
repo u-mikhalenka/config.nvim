@@ -1,6 +1,14 @@
 local M = {}
 
+---@generic T
+---@param session personal.picker.Session
+---@param keys string[]
+---@param action fun(session: personal.picker.Session, arg: T)
+---@param arg T
+---@param modes? string|string[]
+---@overload fun(session: personal.picker.Session, keys: string[], action: fun(session: personal.picker.Session), arg?: nil, modes?: string|string[])
 local function bind(session, keys, action, arg, modes)
+  --- Synchronize the query before running the mapped action.
   local function invoke()
     session:sync_query()
     action(session, arg)
@@ -10,6 +18,7 @@ local function bind(session, keys, action, arg, modes)
   end
 end
 
+---@param session personal.picker.Session
 function M.setup(session)
   local page = session.view.height
   local half_page = math.max(1, math.floor(page / 2))
